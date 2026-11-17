@@ -3,6 +3,16 @@
 All notable changes to **kiro-scroll** are documented here.
 Format: one dated entry per day (`YYYY.MM.DD`), newest first.
 
+## 2026.11.17
+
+### sway-scroll now comes from chaotic-aur
+
+**What Changed.** The scroll compositor (`sway-scroll`) is built by chaotic-aur now instead of nemesis_repo. The docs say so; the package itself is unchanged (it only `depends` on `sway-scroll`, wherever it comes from).
+
+**Technical Details.** Docs only, no rebuild.
+
+**Files Modified.** `CLAUDE.md`, `README.md`
+
 ## 2026.11.01
 
 ### The waybar clock follows the system language

@@ -8,9 +8,9 @@ open-core, shipped via `nemesis_repo`. Full research + decisions live in the int
 
 ## Edition spec (the WM-variable matrix)
 - **Compositor:** **scroll** ([dawsers/scroll](https://github.com/dawsers/scroll)) — a fork of sway
-  with a PaperWM-style scrolling column layout. Packaged in the AUR as **`sway-scroll`**; Erik
-  builds it into `nemesis_repo` (not in extra/chaotic-aur/cachyos), so this package just `depends`
-  on `sway-scroll`. The `scroll` binary hardcodes the `~/.config/scroll/` config dir regardless of
+  with a PaperWM-style scrolling column layout. Packaged in the AUR as **`sway-scroll`**, built by
+  chaotic-aur (since 2026-11-17; before that Erik built it into `nemesis_repo`), so this package just
+  `depends` on `sway-scroll`. The `scroll` binary hardcodes the `~/.config/scroll/` config dir regardless of
   package name.
 - **Config language:** i3/sway-style (`ft=swayconfig`), **modular** `~/.config/scroll/config`
   (entrypoint: variables + `include config.d/*`) → `config.d/NN-*` snippets (sorted-glob load
@@ -28,8 +28,8 @@ open-core, shipped via `nemesis_repo`. Full research + decisions live in the int
   changed (`swaymsg` → `scrollmsg`).
 - **Lock/idle:** hyprlock + hypridle (wlroots-compatible), from `kiro-wayland-dotfiles` — matches
   kiro-sway/kiro-wayfire for cross-edition lock consistency.
-- **Dependencies:** `sway-scroll` from `nemesis_repo`; `kiro-wayland-dotfiles`; everything else from
-  `extra` / the Kiro repos. No 3PARTY builds beyond `sway-scroll` (which Erik owns).
+- **Dependencies:** `sway-scroll` from chaotic-aur; `kiro-wayland-dotfiles`; everything else from
+  `extra` / the Kiro repos. No 3PARTY builds.
 
 ## Keybindings
 - SUPER launcher grammar identical to kiro-sway (`bindsym`): CTRL+ALT launchers + SUPER+F1..F12 +

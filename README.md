@@ -41,7 +41,7 @@ reload`). Re-theme any time with `~/.config/scroll/scripts/set-theme.sh /path/to
 sudo pacman -S kiro-scroll
 ```
 
-`kiro-scroll` depends on `sway-scroll` (the compositor, from the Kiro `nemesis_repo`),
+`kiro-scroll` depends on `sway-scroll` (the compositor, from chaotic-aur),
 `kiro-wayland-dotfiles`, the waybar stack, and `python-pywal`. On a fresh login scroll starts the
 bar and wallpaper. Press **Super + Ctrl + S** for the searchable keybindings cheat sheet.
 
