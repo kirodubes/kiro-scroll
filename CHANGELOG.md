@@ -3,6 +3,34 @@
 All notable changes to **kiro-scroll** are documented here.
 Format: one dated entry per day (`YYYY.MM.DD`), newest first.
 
+## 2026.12.08
+
+### What Changed
+- **Own "Kiro Scroll" login entry.** It creates the config folder at login when it is missing (a desktop installed after the user was made never got it from skel), and the plain upstream entry is hidden by a pacman hook.
+- Keys from ohmychadwm; app menu with leftwm's rofi launcher; pavucontrol tiles.
+- Keyboard follows the layout picked in the installer; workspace keys use keycodes and work on Belgian AZERTY.
+- Reload closes the old waybar and no longer starts a second swaybg; Super+Ctrl+L opens the lock-screen wallpaper picker.
+
+### Technical Details
+- Promoted from the testing twin kiro-scroll-nemesis (65005c0): its tested files copied in, not merged, so the twin's docs and package name stay there.
+- Recipe (KIRO-PKG-BUILD-APPS): the `usr/` copy step and a new `kiro-scroll.install` (hide step).
+- Tested on the twin on picard and riker (logins as new and existing users, break test, ATT install test 2026-12-08).
+
+### Files Modified
+- `etc/skel/.config/scroll/config`
+- `etc/skel/.config/scroll/config.d/20-output`
+- `etc/skel/.config/scroll/config.d/40-autostart`
+- `etc/skel/.config/scroll/config.d/50-window-rules`
+- `etc/skel/.config/scroll/config.d/60-keybindings`
+- `etc/skel/.config/scroll/keybindings.txt`
+- `etc/skel/.config/scroll/rofi/colors.rasi`
+- `etc/skel/.config/scroll/rofi/launcher2.rasi`
+- `etc/skel/.config/waybar/config-scroll.jsonc`
+- `usr/bin/kiro-scroll-hide-upstream-session`
+- `usr/bin/kiro-scroll-session`
+- `usr/share/libalpm/hooks/kiro-scroll-hide-upstream-session.hook`
+- `usr/share/wayland-sessions/kiro-scroll.desktop`
+
 ## 2026.11.17
 
 ### sway-scroll now comes from chaotic-aur

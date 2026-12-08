@@ -1,0 +1,59 @@
+#!/bin/sh
+#####################################################################
+# Author    : Erik Dubois
+# Website   : https://kiroproject.be
+#####################################################################
+#   DO NOT JUST RUN THIS. EXAMINE AND JUDGE. RUN AT YOUR OWN RISK.
+#
+# Purpose:
+#   Session entry point for Kiro Scroll (kiro-scroll.desktop): gives a user who has
+#   no Kiro Scroll config yet the one from /etc/skel, then starts scroll exactly
+#   as the upstream session does.
+# Why:
+#   /etc/skel only reaches users created after the desktop was installed;
+#   scroll then runs on /etc/scroll/config, without Kiro's config. kiro-seed-config (kiro-system-files) copies the missing paths and
+#   never overwrites; guarded, since this package does not depend on
+#   kiro-system-files. No set -e: nothing before the exec may stop the login.
+#####################################################################
+
+[ -x /usr/local/bin/kiro-seed-config ] && /usr/local/bin/kiro-seed-config .config/scroll .config/waybar/config-scroll.jsonc || true
+
+# Keyboard layout picked in the installer: Calamares writes XKBLAYOUT/XKBVARIANT to /etc/vconsole.conf, and that
+# replaces the shipped us,be line in the user's config (a Belgian user typed US before, and the AZERTY digit keys
+# never reached their workspace binds). Only the untouched shipped line changes, so a layout the user set is kept.
+# No stamp: after `skell` restores the shipped line, the next login applies it again. No-op on the live ISO.
+# Written back with cat, not mv, so the file keeps its mode (river's init must stay executable).
+kb_conf="$HOME/.config/scroll/config.d/10-input"
+kb_default='    xkb_layout "us,be"'
+kb_layout=$(sed -n 's/^XKBLAYOUT="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' /etc/vconsole.conf 2>/dev/null | head -n1)
+kb_variant=$(sed -n 's/^XKBVARIANT="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' /etc/vconsole.conf 2>/dev/null | head -n1)
+if [ -n "$kb_layout" ] && { [ "$kb_layout" != "us,be" ] || [ -n "$kb_variant" ]; } \
+    && [ -f "$kb_conf" ] && grep -qxF "$kb_default" "$kb_conf"; then
+    kb_new="    xkb_layout \"$kb_layout\""
+    [ -n "$kb_variant" ] && kb_new="$kb_new
+    xkb_variant \"$kb_variant\""
+    awk -v def="$kb_default" -v new="$kb_new" '$0 == def { print new; next } { print }' "$kb_conf" > "$kb_conf.tmp.$$" \
+        && cat "$kb_conf.tmp.$$" > "$kb_conf"
+    rm -f "$kb_conf.tmp.$$"
+fi
+
+# The workspace keys bind the physical digit key (bindcode 10..19), so they work on Belgian AZERTY too, where the
+# unshifted digit keys give & é " …: bindsym $mod+2 never fired there, nor --to-code (picard 2026-12-05). A config
+# from before gets its digit lines converted here, so a user whose layout the block above switched to be keeps
+# working workspace keys. Harmless on QWERTY.
+kb_keys="$HOME/.config/scroll/config.d/60-keybindings"
+if [ -f "$kb_keys" ] && grep -qE '^bindsym (--to-code )?\$mod\+((Ctrl|Shift)\+)?[0-9] ' "$kb_keys"; then
+    awk 'match($0, /^bindsym (--to-code )?\$mod\+((Ctrl|Shift)\+)?[0-9] /) {
+            head = substr($0, 1, RLENGTH); rest = substr($0, RLENGTH + 1)
+            sub(/^bindsym (--to-code )?/, "", head); sub(/ $/, "", head)
+            d = substr(head, length(head)); code = (d == "0") ? 19 : d + 9
+            print "bindcode " substr(head, 1, length(head) - 1) code " " rest; next
+        }
+        { print }' "$kb_keys" > "$kb_keys.tmp.$$" && cat "$kb_keys.tmp.$$" > "$kb_keys"
+    rm -f "$kb_keys.tmp.$$"
+fi
+
+# SDDM sets DESKTOP_SESSION to this entry's file name (kiro-scroll); Kiro's scripts key on the plain name.
+export DESKTOP_SESSION=scroll
+
+exec scroll "$@"
